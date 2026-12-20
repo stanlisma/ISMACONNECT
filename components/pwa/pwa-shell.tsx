@@ -103,6 +103,12 @@ export function PwaShell() {
       return;
     }
 
+    // Captured before the worker below can install/activate: sw.js calls
+    // self.clients.claim() on activate, so a brand-new visitor's very first
+    // page load fires a "controllerchange" too (no controller -> first
+    // controller), not just a later update replacing one already running.
+    const hadControllerOnLoad = Boolean(navigator.serviceWorker.controller);
+
     if (shouldDisableServiceWorker()) {
       void navigator.serviceWorker
         .getRegistrations()
@@ -195,6 +201,16 @@ export function PwaShell() {
 
     const handleControllerChange = () => {
       if (reloadingRef.current) {
+        return;
+      }
+
+      if (!hadControllerOnLoad) {
+        // The page just loaded under no service worker at all, so this is
+        // the new worker claiming it right after install, not an update
+        // replacing one that was already controlling the page - the page
+        // already has the code it needs. Reloading here only races a fresh
+        // page load against hydration (React error #418, ChunkLoadError)
+        // for no benefit, same as the auto-apply case above.
         return;
       }
 

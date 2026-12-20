@@ -69,6 +69,7 @@ export function MobileInstallBanner({
   const [statusMessage, setStatusMessage] = useState("");
   const [showIosSteps, setShowIosSteps] = useState(false);
   const [readyToPrompt, setReadyToPrompt] = useState(false);
+  const [pageViews, setPageViews] = useState(0);
   const contextCopy = getContextCopy(context);
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export function MobileInstallBanner({
 
     const currentViews = Number(window.localStorage.getItem(PAGE_VIEWS_KEY) ?? "0") || 0;
     window.localStorage.setItem(PAGE_VIEWS_KEY, String(currentViews + 1));
+    setPageViews(currentViews);
     setInstalled(isStandaloneMode());
     setIsIos(isIosDevice(window.navigator.userAgent));
 
@@ -171,10 +173,6 @@ export function MobileInstallBanner({
     }
   }
 
-  const pageViews =
-    typeof window !== "undefined"
-      ? Number(window.localStorage.getItem(PAGE_VIEWS_KEY) ?? "0") || 0
-      : 0;
   const canShowBanner = readyToPrompt && (pageViews >= 1 || Boolean(deferredPrompt));
 
   if (installed || dismissed || !copy || !canShowBanner) {
